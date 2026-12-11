@@ -11,8 +11,17 @@ class UserBook {
   final int readCount;
   final DateTime? startedAt;
   final DateTime? finishedAt;
+  final DateTime? createdAt;
   final String? quote;
   final Book book;
+
+  /// 읽기 시작한 순서 정렬용 기준 시각
+  /// startedAt 우선, 없으면 DB 등록 시각(createdAt), 완독일(finishedAt) 순으로 폴백
+  DateTime get readingStartedSortDate =>
+      startedAt ??
+      createdAt ??
+      finishedAt ??
+      DateTime.fromMillisecondsSinceEpoch(0);
 
   UserBook({
     required this.id,
@@ -25,6 +34,7 @@ class UserBook {
     this.readCount = 1,
     this.startedAt,
     this.finishedAt,
+    this.createdAt,
     this.quote,
     required this.book,
   });
@@ -52,6 +62,9 @@ class UserBook {
           : null,
       finishedAt: json['finished_at'] != null
           ? DateTime.parse(json['finished_at'])
+          : null,
+      createdAt: json['created_at'] != null
+          ? DateTime.parse(json['created_at'])
           : null,
       quote: json['quote'] as String?,
       book: Book.fromJson(

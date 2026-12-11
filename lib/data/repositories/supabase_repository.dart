@@ -53,7 +53,15 @@ class SupabaseRepository {
       // 1. Ensure book exists in 'books' table
       await saveBook(book);
 
-      // 2. Link book to user in 'user_books' table
+      // 2. Preserve existing started_at if the book is already in user_books
+      final existing = await _client
+          .from('user_books')
+          .select('started_at')
+          .match({'user_id': userId, 'isbn': book.isbn})
+          .maybeSingle();
+      final existingStartedAt = existing?['started_at'];
+
+      // 3. Link book to user in 'user_books' table
       await _client.from('user_books').upsert({
         'user_id': userId,
         'isbn': book.isbn,
@@ -61,9 +69,8 @@ class SupabaseRepository {
         'read_pages': readPages,
         'total_pages': totalPages,
         'read_count': readCount,
-        'started_at': status == 'reading'
-            ? DateTime.now().toIso8601String()
-            : null,
+        'started_at': existingStartedAt ??
+            (status == 'reading' ? DateTime.now().toIso8601String() : null),
         'finished_at': status == 'read'
             ? DateTime.now().toIso8601String()
             : null,
@@ -116,7 +123,14 @@ class SupabaseRepository {
       if (quote != null) updates['quote'] = quote;
 
       if (status == 'reading') {
-        updates['started_at'] = DateTime.now().toIso8601String();
+        final existing = await _client
+            .from('user_books')
+            .select('started_at')
+            .match({'user_id': userId, 'isbn': isbn})
+            .maybeSingle();
+        if (existing == null || existing['started_at'] == null) {
+          updates['started_at'] = DateTime.now().toIso8601String();
+        }
       }
 
       await _client.from('user_books').update(updates).match({

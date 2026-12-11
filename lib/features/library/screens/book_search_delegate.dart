@@ -106,6 +106,7 @@ class BookSearchDelegate extends SearchDelegate<Book?> {
                   showModalBottomSheet<dynamic>(
                     context: context,
                     isScrollControlled: true,
+                    useSafeArea: true,
                     backgroundColor: Colors.transparent,
                     builder: (context) => BookDetailModal(book: book),
                   ).then((result) {

@@ -69,6 +69,7 @@ class BookSpineWidget extends ConsumerWidget {
         showModalBottomSheet(
           context: context,
           isScrollControlled: true,
+          useSafeArea: true,
           backgroundColor: Colors.transparent,
           builder: (context) =>
               BookDetailModal(book: userBook.book, userBook: userBook),
